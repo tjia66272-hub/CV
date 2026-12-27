@@ -3,11 +3,7 @@ const CDN_LAB = 'https://cdn.jsdelivr.net/gh/muliuqing999/face-light-lab@main/do
 const CDN_OCV = 'https://cdn.jsdelivr.net/gh/opencv/opencv@4.x/samples/dnn/face_detector/';
 const CDN_SSD = 'https://cdn.jsdelivr.net/gh/opencv/opencv_3rdparty@dnn_samples_face_detector_20170830/';
 
-try {
-  importScripts('opencv.js');
-} catch (_) {
-  importScripts(CDN_LAB + 'opencv.js');
-}
+importScripts(CDN_LAB + 'opencv.js');
 
 const FILES = {
   yunet: 'face_detection_yunet_2023mar.onnx',
@@ -39,10 +35,10 @@ let ssdLoading = null;
 let routerCfg = null;
 let fusionCfg = { beta_boost: 0.75, enh_only_discount: 0.85, alpha_cnn: 0.20, cnn_min_size: 20.0 };
 
-async function fetchToFS(c, name, fallbackUrl) {
-  let r = await fetch(name).catch(() => null);
+async function fetchToFS(c, name, fallbackUrl, preferFallback = false) {
+  let r = preferFallback && fallbackUrl ? await fetch(fallbackUrl).catch(() => null) : await fetch(name).catch(() => null);
   if (!r || !r.ok) {
-    if (fallbackUrl) r = await fetch(fallbackUrl);
+    r = await fetch(preferFallback ? name : (fallbackUrl || name));
   }
   if (!r || !r.ok) throw new Error('模型下载失败：' + name);
   const bytes = new Uint8Array(await r.arrayBuffer());
@@ -57,7 +53,7 @@ async function ensureSSD(c) {
     ssdLoading = (async () => {
       await Promise.all([
         fetchToFS(c, FILES.ssdProto, CDN_OCV + FILES.ssdProto),
-        fetchToFS(c, FILES.ssdModel, CDN_SSD + FILES.ssdModel),
+        fetchToFS(c, FILES.ssdModel, CDN_SSD + FILES.ssdModel, true),
       ]);
       ssdNet = c.readNetFromCaffe(FILES.ssdProto, FILES.ssdModel);
       return ssdNet;
