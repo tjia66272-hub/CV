@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复杂光照下的人脸检测</title>
+<link rel="icon" href="data:,"><meta name="theme-color" content="#102f3c">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<header><div class="wrap"><strong><span class="mark">◉</span> 计算机视觉实验室</strong><button id="share">分享网页</button></div></header>
+<main class="wrap">
+<h1>复杂光照下的人脸检测</h1>
+<p class="intro">看左右两图的黄色框，比较增强或改进前后能否找到人脸。照片只在当前浏览器处理，不会上传到服务器。</p>
+<nav aria-label="实验类型"><button id="images" aria-pressed="true">图片实验</button><button id="movies" aria-pressed="false">视频演示</button></nav>
+<section id="experiment">
+<div class="samples">
+<div class="scene-list" role="group" aria-label="模拟光照样例">
+<button data-scene="backlight" aria-pressed="true"><img src="backlight.png" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/muliuqing999/face-light-lab@main/docs/backlight.png'" alt="">逆光</button>
+<button data-scene="low" aria-pressed="false"><img src="low.png" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/muliuqing999/face-light-lab@main/docs/low.png'" alt="">低照度</button>
+<button data-scene="glare" aria-pressed="false"><img src="glare.png" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/muliuqing999/face-light-lab@main/docs/glare.png'" alt="">局部强光</button>
+<button data-scene="uneven" aria-pressed="false"><img src="uneven.png" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/muliuqing999/face-light-lab@main/docs/uneven.png'" alt="">光照不均</button>
+</div>
+<div class="preset"><label><input id="auto" type="checkbox" checked>切换样例时使用推荐参数</label><button id="legacy">暗光阈值实验</button></div>
+</div>
+<div class="controls">
+<h2>检测设置</h2>
+<label>检测器<select id="model">
+<option value="IAF-YuNet">IAF-YuNet (改进)</option>
+<option value="YuNet">YuNet</option>
+<option value="ResNet10-SSD">ResNet10-SSD</option>
+<option value="Haar">Haar</option>
+</select></label>
+<label>增强方法<select id="method">
+<option value="Adaptive">自适应融合 (IAF)</option>
+<option value="ZeroDCE">Zero-DCE++ (自训练)</option>
+<option value="Gamma">Gamma</option>
+<option value="CLAHE">CLAHE</option>
+<option value="Retinex">Retinex</option>
+<option value="原图">原图</option>
+</select></label>
+<label class="range"><span id="th">分数阈值</span><output id="value" for="threshold">0.70</output><input type="range" id="threshold" min="0.05" max="0.95" step="0.05" value="0.70"></label>
+<button id="run" class="solid" disabled>正在准备模型…</button>
+<p id="tip"></p>
+</div>
+<div class="view">
+<div class="bar"><h2 id="title">逆光 · 模拟样例</h2><div class="actions"><button id="restore">重置</button><button id="choose">选择照片</button><input type="file" accept="image/*" hidden id="file"></div></div>
+<p id="observe"></p>
+<div class="pair">
+<figure><canvas width="512" height="512" id="left" aria-label="增强前检测结果"></canvas><figcaption><span id="leftLabel">增强前</span> <b id="a"></b></figcaption></figure>
+<figure><canvas width="512" height="512" id="right" aria-label="增强后检测结果"></canvas><figcaption id="caption"><span id="treatment">等待检测</span> <b id="b"></b></figcaption></figure>
+</div>
+<p id="diag" class="diag" hidden></p>
+<p id="status" role="status">正在加载浏览器端检测与自训练改进模型（约 12 MB），首次打开需要几秒钟。</p>
+<div class="actions" id="export" hidden><button id="save">保存对比图</button><button id="json">导出检测记录</button></div>
+</div></section>
+<section id="film" hidden>
+<h2>光照变化时，人脸框能一直保留吗？</h2>
+<p id="filmDesc">左边是 YuNet 原图基线，右边是本文改进的 IAF-YuNet（自训练光照路由器 + CLAHE/Zero-DCE++ + 难负样本重打分 CNN）。播放到极暗帧时，观察两侧的黄色框。</p>
+<div class="film-modes" role="group" aria-label="视频对比模式">
+<button id="vidIaf" aria-pressed="true">IAF-YuNet 改进对比（31→33 帧）</button>
+<button id="vidGamma" aria-pressed="false">YuNet + Gamma 原演示对比</button>
+</div>
+<video id="video" playsinline controls muted loop preload="none" src="video_export_iaf.mp4"></video>
+<div class="bar"><p id="filmMeta">IAF-YuNet（改进算法） · 阈值 0.70 · 48 帧 · 基线 31 帧 → 改进 33 帧</p><a id="videoDownload" download="video_export_iaf.mp4" href="video_export_iaf.mp4">保存对比视频</a></div>
+<p id="filmNote">预录视频由 NASA 公开照片改变曝光（1.0→0.04→1.0）生成，用于验证逐帧检测与 H.264 导出；网页端提供图片实时检测与预录视频对比，自选视频逐帧处理可由本机程序运行。</p>
+</section>
+<footer><details><summary>实验说明与资料来源</summary>
+<p>只检测人脸位置，不识别身份。请仅使用本人或获得授权的照片。图片全程在当前浏览器 WebAssembly 沙盒内本地计算，不会上传至任何服务器。处理图片时，长边最多缩放至 960 像素，坐标以处理后的画面为准。YuNet、ResNet10-SSD 与 IAF-YuNet 输出检测置信度分数，Haar 使用邻居数筛选。</p>
+<p>本网页基于 OpenCV.js 4.10.0 在浏览器端直接运行。在保留原版 YuNet/Haar 与 Gamma（γ=0.45）、CLAHE（Lab-L 8×8, 2.0）、单尺度 Retinex（σ=24）的基础上，基于官方 WIDER_train（800 训练 / 200 验证，严格隔离 WIDER_val 214 张留出测试集）自主训练并集成了三项轻量模块：Zero-DCE++ 低照度增强（27.6 KB ONNX）、5 类光照路由器 MLP（验证准确率 87.50%）与 48×48 难负样本重打分 CNN（验证 ROC-AUC 0.8724），并新增 ResNet10-SSD 作为经典 CNN 基线对照（按需加载）。</p>
+<p>样图来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut">NASA / scikit-image</a>；公开数据集来自 <a href="https://shuoyang1213.me/WIDERFACE/">WIDER FACE（CVPR 2016）</a>；预训练基线来自 <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">OpenCV Zoo</a> 与 OpenCV；项目开源仓库见 <a href="https://github.com/tjia66272-hub/CV">GitHub / tjia66272-hub/CV</a>。</p>
+</details></footer>
+</main>
+<script src="app.js?v=8"></script>
+</body></html>
