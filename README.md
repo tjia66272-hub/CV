@@ -3,7 +3,7 @@
 > 重庆大学计算机视觉课程实践（选题四：复杂光照条件下的人脸检测系统设计与实现）  
 > 小组成员：穆柳青、谈佳
 
-## 在线演示（无需安装，浏览器本地推理）
+## 在线演示（扫码即用，浏览器本地推理）
 
 - **在线体验地址**：https://tjia66272-hub.github.io/CV/
 - 所有图片与检测计算均基于 **OpenCV.js 4.10.0** 在当前浏览器 WebAssembly 沙盒内本地运行，照片**不上传至任何服务器**；系统**仅定位人脸位置，不做身份识别**。
@@ -23,9 +23,14 @@
 
 ## 仓库结构
 
-- `site/`：静态网页前端（`index.html`、`style.css`、`app.js`、`worker.js`）与自训练轻量权重，通过 GitHub Actions 自动构建并发布至 GitHub Pages。
-- `src/`：本机离线 Python 训练、评测与 Web 演示后端（`prepare_train_data.py`、`train_zero_dce.py`、`train_iaf_modules.py`、`iaf_core.py`、`evaluate_wider.py`、`lighting_cases.py`、`web_server.py`、`app.py`）。
-- `.github/workflows/deploy-pages.yml`：GitHub Pages 自动部署流水线。
+- `docs/`：GitHub Pages 静态网页演示系统（`index.html`、`style.css`、`app.js`、`worker.js`、`iaf_fusion.json` 及自训练轻量权重与对比视频）。
+- `src/`：本机离线 Python 推理与演示后端（`iaf_core.py`、`lighting_demo.py`、`web_server.py`、`requirements.txt`）。
+
+## GitHub Pages 启用说明
+
+1. 打开仓库 **Settings → Pages → Build and deployment**；
+2. Source 选择 **Deploy from a branch**，Branch 选择 **`main`**，目录选择 **`/docs`**，点击 **Save**；
+3. 将本机 `待上传到GitHub_docs/` 中的 4 个自训练权重与视频文件（`zero_dce_wider.onnx`、`face_rescorer_cnn.onnx`、`illum_router.json`、`video_export_iaf.mp4`）上传至 `docs/` 目录后，等待约 1 分钟即可访问 https://tjia66272-hub.github.io/CV/ 完整体验全部改进功能。
 
 ## 本地运行（支持上传自选视频逐帧处理）
 
@@ -33,5 +38,3 @@
 pip install -r src/requirements.txt
 python src/web_server.py
 ```
-
-浏览器自动打开后即可进行图片实时检测与自选短视频逐帧对比导出。
